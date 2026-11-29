@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="532" viewBox="0 0 2006 532" role="img" aria-label="n8n workflow: Alert on failed n8n workflows and catch silent stalls with a daily Telegram digest">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a94a6"/></marker></defs>
+<rect width="2006" height="532" fill="#f8fafc"/>
+<text x="40" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e293b">Alert on failed n8n workflows and catch silent stalls with a daily Telegram digest</text>
+<path d="M216.0 234.0 C268.0 234.0 268.0 324.0 320.0 324.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M216.0 414.0 C268.0 414.0 268.0 324.0 320.0 324.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M496.0 324.0 C544.0 324.0 492.0 324.0 540.0 324.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M716.0 306.0 C764.0 306.0 732.0 94.0 780.0 94.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="724.0" y="301.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">true</text>
+<path d="M716.0 342.0 C764.0 342.0 732.0 444.0 780.0 444.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="724.0" y="337.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">false</text>
+<path d="M956.0 94.0 C1004.0 94.0 992.0 94.0 1040.0 94.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M956.0 444.0 C1004.0 444.0 972.0 444.0 1020.0 444.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1196.0 444.0 C1244.0 444.0 1212.0 444.0 1260.0 444.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1436.0 444.0 C1484.0 444.0 1452.0 444.0 1500.0 444.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1676.0 444.0 C1724.0 444.0 1692.0 444.0 1740.0 444.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1684.0" y="439.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">true</text>
+<g>
+<rect x="40.0" y="204.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ff6d5a" stroke-width="2"/>
+<rect x="40.0" y="204.0" width="7" height="60" rx="3" fill="#ff6d5a"/>
+<text x="56.0" y="226.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Error Trigger</text>
+<text x="56.0" y="255.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">error trigger</text>
+<circle cx="216.0" cy="234.0" r="4" fill="#ff6d5a"/>
+</g>
+<g>
+<rect x="40.0" y="384.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ff6d5a" stroke-width="2"/>
+<rect x="40.0" y="384.0" width="7" height="60" rx="3" fill="#ff6d5a"/>
+<text x="56.0" y="406.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Every day at 08:00</text>
+<text x="56.0" y="435.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">schedule trigger</text>
+<circle cx="216.0" cy="414.0" r="4" fill="#ff6d5a"/>
+</g>
+<g>
+<rect x="320.0" y="294.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#8b5cf6" stroke-width="2"/>
+<rect x="320.0" y="294.0" width="7" height="60" rx="3" fill="#8b5cf6"/>
+<text x="336.0" y="316.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Settings</text>
+<text x="336.0" y="345.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">set</text>
+<circle cx="496.0" cy="324.0" r="4" fill="#8b5cf6"/>
+<circle cx="320.0" cy="324.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="540.0" y="294.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+<rect x="540.0" y="294.0" width="7" height="60" rx="3" fill="#3b82f6"/>
+<text x="556.0" y="316.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Is this a failure</text>
+<text x="556.0" y="331.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">event?</text>
+<text x="556.0" y="345.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">if</text>
+<circle cx="716.0" cy="306.0" r="4" fill="#3b82f6"/>
+<circle cx="716.0" cy="342.0" r="4" fill="#3b82f6"/>
+<circle cx="540.0" cy="324.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="780.0" y="64.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+<rect x="780.0" y="64.0" width="7" height="60" rx="3" fill="#f59e0b"/>
+<text x="796.0" y="86.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Format failure alert</text>
+<text x="796.0" y="115.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">code</text>
+<circle cx="956.0" cy="94.0" r="4" fill="#f59e0b"/>
+<circle cx="780.0" cy="94.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1040.0" y="64.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+<rect x="1040.0" y="64.0" width="7" height="60" rx="3" fill="#10b981"/>
+<text x="1056.0" y="86.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Send failure alert</text>
+<text x="1056.0" y="115.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">telegram</text>
+<circle cx="1216.0" cy="94.0" r="4" fill="#10b981"/>
+<circle cx="1040.0" cy="94.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="780.0" y="414.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+<rect x="780.0" y="414.0" width="7" height="60" rx="3" fill="#f59e0b"/>
+<text x="796.0" y="436.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Read watchlist</text>
+<text x="796.0" y="465.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">code</text>
+<circle cx="956.0" cy="444.0" r="4" fill="#f59e0b"/>
+<circle cx="780.0" cy="444.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1020.0" y="414.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+<rect x="1020.0" y="414.0" width="7" height="60" rx="3" fill="#10b981"/>
+<text x="1036.0" y="436.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Get recent executions</text>
+<text x="1036.0" y="465.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">n8n</text>
+<circle cx="1196.0" cy="444.0" r="4" fill="#10b981"/>
+<circle cx="1020.0" cy="444.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1260.0" y="414.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+<rect x="1260.0" y="414.0" width="7" height="60" rx="3" fill="#f59e0b"/>
+<text x="1276.0" y="436.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Build health report</text>
+<text x="1276.0" y="465.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">code</text>
+<circle cx="1436.0" cy="444.0" r="4" fill="#f59e0b"/>
+<circle cx="1260.0" cy="444.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1500.0" y="414.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+<rect x="1500.0" y="414.0" width="7" height="60" rx="3" fill="#3b82f6"/>
+<text x="1516.0" y="436.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Anything to send?</text>
+<text x="1516.0" y="465.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">if</text>
+<circle cx="1676.0" cy="444.0" r="4" fill="#3b82f6"/>
+<circle cx="1500.0" cy="444.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1740.0" y="414.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+<rect x="1740.0" y="414.0" width="7" height="60" rx="3" fill="#10b981"/>
+<text x="1756.0" y="436.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Send daily digest</text>
+<text x="1756.0" y="465.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">telegram</text>
+<circle cx="1916.0" cy="444.0" r="4" fill="#10b981"/>
+<circle cx="1740.0" cy="444.0" r="4" fill="#94a3b8"/>
+</g>
+<text x="40" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#94a3b8">11 nodes, 10 connections. Drawn from workflow.json; parameters are not shown.</text>
+</svg>

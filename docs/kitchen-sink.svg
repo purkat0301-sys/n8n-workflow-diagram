@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1366" height="602" viewBox="0 0 1366 602" role="img" aria-label="n8n workflow: Kitchen sink">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8a94a6"/></marker></defs>
+<rect width="1366" height="602" fill="#f8fafc"/>
+<text x="40" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#1e293b">Kitchen sink</text>
+<rect x="40.0" y="64.0" width="400.0" height="140.0" rx="6" fill="#fef9c3" stroke="#eab308" stroke-dasharray="4 3"/>
+<text x="50.0" y="86.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#713f12">Overview</text>
+<path d="M236.0 254.0 C284.0 254.0 272.0 254.0 320.0 254.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M368.0 424.0 C368.0 354.0 408.0 354.0 408.0 284.0" fill="none" stroke="#c026d3" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="394.0" y="354.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#86198f" stroke="#f8fafc" stroke-width="3" paint-order="stroke">languageModel</text>
+<path d="M618.0 424.0 C618.0 354.0 408.0 354.0 408.0 284.0" fill="none" stroke="#c026d3" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="519.0" y="354.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#86198f" stroke="#f8fafc" stroke-width="3" paint-order="stroke">tool</text>
+<path d="M496.0 254.0 C544.0 254.0 532.0 254.0 580.0 254.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M756.0 236.0 C804.0 236.0 792.0 254.0 840.0 254.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="764.0" y="231.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">urgent</text>
+<path d="M756.0 254.0 C928.0 254.0 928.0 514.0 1100.0 514.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="764.0" y="249.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">normal</text>
+<path d="M756.0 272.0 C928.0 272.0 928.0 334.0 1100.0 334.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="764.0" y="267.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">2</text>
+<path d="M1016.0 236.0 C1064.0 236.0 1052.0 514.0 1100.0 514.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1024.0" y="231.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">done</text>
+<path d="M1016.0 272.0 C1064.0 272.0 1052.0 174.0 1100.0 174.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1024.0" y="267.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">loop</text>
+<path d="M1276.0 156.0 C1494.0 156.0 622.0 254.0 840.0 254.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1284.0" y="151.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">success</text>
+<path d="M1276.0 192.0 C1364.0 192.0 1012.0 514.0 1100.0 514.0" fill="none" stroke="#8a94a6" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1284.0" y="187.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#475569" stroke="#f8fafc" stroke-width="3" paint-order="stroke">error</text>
+<g>
+<rect x="60.0" y="224.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ff6d5a" stroke-width="2"/>
+<rect x="60.0" y="224.0" width="7" height="60" rx="3" fill="#ff6d5a"/>
+<text x="76.0" y="246.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Chat "trigger" &lt;&amp;&gt;</text>
+<text x="76.0" y="275.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">chat trigger</text>
+<circle cx="236.0" cy="254.0" r="4" fill="#ff6d5a"/>
+</g>
+<g>
+<rect x="320.0" y="224.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ec4899" stroke-width="2"/>
+<rect x="320.0" y="224.0" width="7" height="60" rx="3" fill="#ec4899"/>
+<text x="336.0" y="246.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Agent</text>
+<text x="336.0" y="275.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">agent</text>
+<circle cx="496.0" cy="254.0" r="4" fill="#ec4899"/>
+<circle cx="320.0" cy="254.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="280.0" y="424.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ec4899" stroke-width="2"/>
+<rect x="280.0" y="424.0" width="7" height="60" rx="3" fill="#ec4899"/>
+<text x="296.0" y="446.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">OpenAI model</text>
+<text x="296.0" y="475.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">lm chat open ai</text>
+<circle cx="456.0" cy="454.0" r="4" fill="#ec4899"/>
+<circle cx="280.0" cy="454.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="530.0" y="424.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#ec4899" stroke-width="2"/>
+<rect x="530.0" y="424.0" width="7" height="60" rx="3" fill="#ec4899"/>
+<text x="546.0" y="446.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Search tool</text>
+<text x="546.0" y="475.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">tool http request</text>
+<circle cx="706.0" cy="454.0" r="4" fill="#ec4899"/>
+<circle cx="530.0" cy="454.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="580.0" y="224.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+<rect x="580.0" y="224.0" width="7" height="60" rx="3" fill="#3b82f6"/>
+<text x="596.0" y="246.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Route</text>
+<text x="596.0" y="275.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">switch</text>
+<circle cx="756.0" cy="236.0" r="4" fill="#3b82f6"/>
+<circle cx="756.0" cy="254.0" r="4" fill="#3b82f6"/>
+<circle cx="756.0" cy="272.0" r="4" fill="#3b82f6"/>
+<circle cx="580.0" cy="254.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="840.0" y="224.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+<rect x="840.0" y="224.0" width="7" height="60" rx="3" fill="#3b82f6"/>
+<text x="856.0" y="246.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Each item</text>
+<text x="856.0" y="275.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">split in batches</text>
+<circle cx="1016.0" cy="236.0" r="4" fill="#3b82f6"/>
+<circle cx="1016.0" cy="272.0" r="4" fill="#3b82f6"/>
+<circle cx="840.0" cy="254.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1100.0" y="144.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+<rect x="1100.0" y="144.0" width="7" height="60" rx="3" fill="#64748b"/>
+<text x="1116.0" y="166.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Call API</text>
+<text x="1116.0" y="195.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">http request</text>
+<circle cx="1276.0" cy="156.0" r="4" fill="#64748b"/>
+<circle cx="1276.0" cy="192.0" r="4" fill="#64748b"/>
+<circle cx="1100.0" cy="174.0" r="4" fill="#94a3b8"/>
+</g>
+<g opacity="0.45">
+<rect x="1100.0" y="304.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="1100.0" y="304.0" width="7" height="60" rx="3" fill="#f59e0b"/>
+<text x="1116.0" y="326.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Old step</text>
+<text x="1116.0" y="355.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">code (disabled)</text>
+<circle cx="1276.0" cy="334.0" r="4" fill="#f59e0b"/>
+<circle cx="1100.0" cy="334.0" r="4" fill="#94a3b8"/>
+</g>
+<g>
+<rect x="1100.0" y="484.0" width="176" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+<rect x="1100.0" y="484.0" width="7" height="60" rx="3" fill="#3b82f6"/>
+<text x="1116.0" y="506.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Done</text>
+<text x="1116.0" y="535.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#64748b">no op</text>
+<circle cx="1276.0" cy="514.0" r="4" fill="#3b82f6"/>
+<circle cx="1100.0" cy="514.0" r="4" fill="#94a3b8"/>
+</g>
+<text x="40" y="588" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#94a3b8">9 nodes, 11 connections. Drawn from workflow.json; parameters are not shown.</text>
+</svg>

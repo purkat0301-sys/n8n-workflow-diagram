@@ -1,0 +1,463 @@
+{
+  "name": "Alert on failed n8n workflows and catch silent stalls with a daily Telegram digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow watches your other n8n workflows in two ways. When a workflow that names it as its error workflow fails, it sends a Telegram alert at once with the failed node, the error message and a link to the execution. Every morning it also checks each workflow on your watchlist through the n8n API. A workflow is marked SILENT if nothing started within its allowed time window, FAILING if its latest run failed, and WARNING if it had failures in the last 24 hours. This catches triggers that quietly stop firing, which an error alert can never see. You get one digest message; healthy days can be muted.\n\n### Setup\n1. Create a Telegram bot with @BotFather and add it as a Telegram credential. Message the bot once and note your chat ID.\n2. Create an n8n API key (Settings, n8n API) and add it as the n8n API credential in \"Get recent executions\". Your plan must include API access.\n3. Open \"Settings\": set the chat ID, the watchlist (workflowId, label, maxSilentHours) and the digest options.\n4. In each workflow you want covered, open its settings and choose this workflow as the Error workflow. Do the same for this workflow.\n5. Activate this workflow first, then choose it as the Error workflow (n8n only offers published workflows). Run the daily branch once by hand to preview the digest.\n\n### Customization\nSwap the Telegram nodes for Slack or email. Change the schedule or the 24 hour window. Counts are capped at the latest 100 executions per workflow. Watched workflows must save their executions, otherwise they look silent.",
+        "height": 700,
+        "width": 600
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1c4c650d-f3ab-c539-ebf8-62de758807c1",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "## Triggers and settings\nEither trigger starts here. Edit the Settings node first.",
+        "height": 400,
+        "width": 640,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        120
+      ],
+      "id": "be9796e0-1338-589c-6a09-ed4e0757d367",
+      "name": "Section: triggers and settings"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Instant failure alert\nFormats the failed run and messages you at once.",
+        "height": 200,
+        "width": 520,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        0
+      ],
+      "id": "ec8fbf43-3ca8-5b08-6e9f-cee8eedcd5ff",
+      "name": "Section: instant failure alerts"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Daily watchdog\nReads recent runs for each watched workflow and flags silent, failing or flaky ones.",
+        "height": 230,
+        "width": 1300,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        330
+      ],
+      "id": "a4937ea2-10ab-ac10-5fa4-2ed500541be5",
+      "name": "Section: daily watchdog"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        680,
+        220
+      ],
+      "id": "4701f671-bab1-b7cf-922a-e449ddd1babd",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        400
+      ],
+      "id": "58faa355-4ac9-8967-7b0c-bb8bb8d4b4f5",
+      "name": "Every day at 08:00"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b5940b8-b486-6029-cd78-a53d13357efe",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "3640201f-8647-2c60-0f18-bc5b7f566f9a",
+              "name": "watchlist",
+              "value": "[{\"workflowId\":\"REPLACE_WITH_WORKFLOW_ID\",\"label\":\"Example: Daily CRM sync\",\"maxSilentHours\":26},{\"workflowId\":\"REPLACE_WITH_WORKFLOW_ID\",\"label\":\"Example: Hourly order import\",\"maxSilentHours\":3}]",
+              "type": "string"
+            },
+            {
+              "id": "d3738571-f58c-8fd5-b5c4-8e3512d6f149",
+              "name": "digest_window_hours",
+              "value": 24,
+              "type": "number"
+            },
+            {
+              "id": "e2bbee6f-03a5-42bd-7652-0d0d3665bf88",
+              "name": "send_digest_when_healthy",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        310
+      ],
+      "id": "aa5490cb-b257-38ba-4f76-0b50fb38cc23",
+      "name": "Settings"
+    },
+    {
+      "parameters": {
+        "content": "**Edit before first run.** Replace the chat ID and every workflowId placeholder.",
+        "height": 70,
+        "width": 330,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        910,
+        440
+      ],
+      "id": "f97cd5eb-f275-fd7b-e79a-02126bdf8213",
+      "name": "Warning: edit settings"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "14aa6e9b-6d09-b8ba-721e-faba9f055a26",
+              "leftValue": "={{ !!$json.execution && !!$json.workflow }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        310
+      ],
+      "id": "b07c6834-d534-c16c-2da5-c537f14e8c89",
+      "name": "Is this a failure event?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the Error Trigger payload into a short Telegram message (HTML-escaped).\nconst j = $input.first().json;\nconst ex = j.execution || {};\nconst wf = j.workflow || {};\nconst err = ex.error || {};\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst cut = (s, n) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst lines = [\n  `🚨 <b>Workflow failed:</b> ${esc(wf.name || 'unknown workflow')}`,\n  ex.lastNodeExecuted ? `Failed node: ${esc(ex.lastNodeExecuted)}` : null,\n  `Error: ${esc(cut(err.message || 'no message provided', 500))}`,\n  ex.mode ? `Run mode: ${esc(ex.mode)}` : null,\n  `Execution ID: ${esc(ex.id || 'none (alert was tested manually)')}`,\n  ex.url ? `Open: ${esc(ex.url)}` : null,\n  ex.retryOf ? `Retry of execution: ${esc(ex.retryOf)}` : null,\n].filter(Boolean);\nreturn [{ json: { text: lines.join('\\n'), chat_id: j.telegram_chat_id } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        80
+      ],
+      "id": "390663e2-4afc-e7f1-8883-a5fce62be2cf",
+      "name": "Format failure alert"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        80
+      ],
+      "id": "f11c5724-be6a-83be-7e0d-d228cbe582ed",
+      "name": "Send failure alert",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate the watchlist from the Settings node and emit one item per workflow.\nconst cfg = $input.first().json;\nlet list = cfg.watchlist;\nif (typeof list === 'string') {\n  try { list = JSON.parse(list); }\n  catch (e) { throw new Error('Settings → watchlist is not valid JSON: ' + e.message); }\n}\nif (!Array.isArray(list) || list.length === 0) {\n  throw new Error('Settings → watchlist must be a non-empty array with at least one workflow.');\n}\nreturn list.map((w, i) => {\n  const id = String((w && w.workflowId) ?? '').trim();\n  if (!id || id.toUpperCase().startsWith('REPLACE')) {\n    throw new Error(`Settings → watchlist item ${i + 1} still has a placeholder workflowId. Use the ID from the workflow's URL.`);\n  }\n  const hrs = Number(w.maxSilentHours);\n  return { json: {\n    workflowId: id,\n    label: String(w.label || id),\n    maxSilentHours: Number.isFinite(hrs) && hrs > 0 ? hrs : 26,\n  } };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        430
+      ],
+      "id": "70c2604e-d825-f16b-a037-3eeba15d6fee",
+      "name": "Read watchlist"
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 100,
+        "filters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "={{ $json.workflowId }}",
+            "mode": "id"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        1660,
+        430
+      ],
+      "id": "3693deb3-faf0-6fb6-1cfa-8d2634e3c2ae",
+      "name": "Get recent executions",
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare each watched workflow's recent executions with its allowed silence window.\nconst cfg = $('Settings').first().json;\nconst watch = $('Read watchlist').all().map((i) => i.json);\nconst windowH = Number(cfg.digest_window_hours) || 24;\nconst H = 3600000;\nconst now = Date.now();\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst fmt = (ms) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';\nconst ago = (ms) => {\n  const h = (now - ms) / H;\n  return h < 1 ? Math.round(h * 60) + ' min ago' : h < 48 ? h.toFixed(1) + ' h ago' : Math.round(h / 24) + ' days ago';\n};\n\nconst byWf = {};\nconst readErrors = {};\nfor (const it of $input.all()) {\n  const e = it.json || {};\n  if (e.workflowId) {\n    (byWf[String(e.workflowId)] ||= []).push(e);\n  } else if (e.error) {\n    const idx = it.pairedItem && it.pairedItem.item;\n    if (idx !== undefined && watch[idx]) {\n      readErrors[watch[idx].workflowId] = typeof e.error === 'string' ? e.error : (e.error.message || 'API error');\n    }\n  }\n}\n\nconst rows = [];\nfor (const w of watch) {\n  if (readErrors[w.workflowId]) {\n    rows.push({ sev: 1, icon: '❓', status: 'UNKNOWN', label: w.label,\n      detail: `could not read executions (${readErrors[w.workflowId]}). Check the workflow ID and the n8n API credential.` });\n    continue;\n  }\n  const ex = (byWf[w.workflowId] || [])\n    .map((e) => ({ ...e, t: Date.parse(e.startedAt) }))\n    .filter((e) => !Number.isNaN(e.t))\n    .sort((a, b) => b.t - a.t);\n  const inWindow = ex.filter((e) => e.t >= now - windowH * H);\n  const failed = inWindow.filter((e) => e.status === 'error' || e.status === 'crashed');\n  const latest = ex[0];\n  const lastOk = ex.find((e) => e.status === 'success');\n  const alive = ex.some((e) => e.t >= now - w.maxSilentHours * H);\n  const runs = inWindow.length + (ex.length >= 100 ? '+' : '');\n  const lastOkTxt = lastOk ? `last success ${fmt(lastOk.t)} (${ago(lastOk.t)})` : 'no successful run found';\n\n  if (!alive) {\n    rows.push({ sev: 3, icon: '🔴', status: 'SILENT', label: w.label,\n      detail: ex.length === 0\n        ? 'no executions found at all (never ran, executions pruned or not saved, or wrong workflow ID)'\n        : `no run started in the last ${w.maxSilentHours} h; ${lastOkTxt}` });\n  } else if (latest && (latest.status === 'error' || latest.status === 'crashed')) {\n    rows.push({ sev: 3, icon: '🔴', status: 'FAILING', label: w.label,\n      detail: `latest run failed (${fmt(latest.t)}); ${failed.length} failed of ${runs} runs in ${windowH} h; ${lastOkTxt}` });\n  } else if (failed.length > 0) {\n    rows.push({ sev: 2, icon: '🟠', status: 'WARNING', label: w.label,\n      detail: `${failed.length} failed of ${runs} runs in ${windowH} h, latest run succeeded` });\n  } else {\n    rows.push({ sev: 0, icon: '✅', status: 'OK', label: w.label,\n      detail: `${runs} runs in ${windowH} h, no failures; ${lastOkTxt}` });\n  }\n}\n\nrows.sort((a, b) => b.sev - a.sev);\nconst count = (s) => rows.filter((r) => r.status === s).length;\nconst issues = rows.filter((r) => r.sev > 0).length;\nconst head = `📋 <b>n8n daily health digest</b> (last ${windowH} h)\\n` +\n  `${rows.length} workflows checked: ${count('OK')} OK, ${count('WARNING')} warning, ${count('FAILING')} failing, ${count('SILENT')} silent` +\n  (count('UNKNOWN') ? `, ${count('UNKNOWN')} unknown` : '');\nlet body = rows.map((r) => `${r.icon} <b>${r.status}</b> ${esc(r.label)}: ${esc(r.detail)}`).join('\\n');\nif (body.length > 3500) body = body.slice(0, 3500) + '\\n… (message shortened)';\nconst shouldSend = issues > 0 || cfg.send_digest_when_healthy === true || cfg.send_digest_when_healthy === 'true';\nreturn [{ json: { text: head + '\\n\\n' + body, issues, shouldSend, chat_id: cfg.telegram_chat_id } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        430
+      ],
+      "id": "7e23924a-6a51-f605-33b5-dd49b876e6ab",
+      "name": "Build health report"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "741e91eb-bb64-52a7-669b-6b2b50b4ff80",
+              "leftValue": "={{ $json.shouldSend }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2140,
+        430
+      ],
+      "id": "4dd41d99-2599-4dda-49c2-71bc6c9e7056",
+      "name": "Anything to send?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2380,
+        430
+      ],
+      "id": "428e9bc0-c41a-4d40-4f36-1ec37293bd23",
+      "name": "Send daily digest",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every day at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Is this a failure event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is this a failure event?": {
+      "main": [
+        [
+          {
+            "node": "Format failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format failure alert": {
+      "main": [
+        [
+          {
+            "node": "Send failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read watchlist": {
+      "main": [
+        [
+          {
+            "node": "Get recent executions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent executions": {
+      "main": [
+        [
+          {
+            "node": "Build health report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build health report": {
+      "main": [
+        [
+          {
+            "node": "Anything to send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to send?": {
+      "main": [
+        [
+          {
+            "node": "Send daily digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "testedN8nVersion": "2.49.8",
+    "templateSlug": "workflow-health-monitor"
+  }
+}

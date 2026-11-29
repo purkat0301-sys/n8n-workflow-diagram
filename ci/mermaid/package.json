@@ -1,0 +1,10 @@
+{
+  "name": "mermaid-validate",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Parses generated .mmd files with the real Mermaid parser (CI only).",
+  "dependencies": {
+    "jsdom": "31.0.1",
+    "mermaid": "11.17.2"
+  }
+}

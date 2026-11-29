@@ -1,0 +1,1133 @@
+{
+  "name": "Validate, dedupe and score website leads into Google Sheets with email alerts and a rescue path for failed saves",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow handles form submissions sent to a webhook. It cleans the data, rejects invalid or spam entries into a Needs review tab, and scores the rest with simple rules you can read and change: business email, company, phone, message length and buying words. It looks the email up in your Leads sheet. A new address becomes a new row; a repeat updates the row, counts the submission and keeps the highest score. Hot leads trigger one email, and a repeat triggers a second one only if it first reaches hot. If saving to Sheets fails after retries, you get an email with the full lead so nothing is lost. The caller receives a JSON status.\n\n### Setup\n1. Create a Google Sheet with tabs Leads (headers: email, name, company, phone, message, source, score, tier, submissions, first_seen, last_seen) and Needs review (headers: received_at, reasons, name, email, company, message).\n2. Add Google Sheets and SMTP credentials, then pick your spreadsheet in all three Sheets nodes.\n3. In \"Settings\" set both email addresses and the scoring values.\n4. Point your form to the production webhook URL (POST JSON or form fields name, email, company, phone, message, source and an empty hidden field hp).\n5. Activate and send test submissions.\n\n### Customization\nEdit the scoring words, thresholds or free email list in Settings.",
+        "height": 780,
+        "width": 620
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dec9be05-ebf1-bff6-0a6c-8f992da7b8dd",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Receive, clean, score\nRejects spam and invalid entries, scores the rest.",
+        "height": 400,
+        "width": 940,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        140
+      ],
+      "id": "6f7bbca2-b24f-9cdb-6dfa-a25b0f5e47a8",
+      "name": "Section: validate and score"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Review queue\nInvalid submissions go to the Needs review tab.",
+        "height": 190,
+        "width": 460,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        560
+      ],
+      "id": "ec580d3b-8b2a-a32c-cfc6-477c4e5e3d19",
+      "name": "Section: review queue"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Dedupe and save\nNew email: add row. Known email: update row.",
+        "height": 380,
+        "width": 780,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        140
+      ],
+      "id": "90aceded-a64d-3a51-3d4f-57ab1ae48604",
+      "name": "Section: dedupe and save"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Notify, rescue, respond\nEmails hot leads, rescues failed saves, replies to the caller.",
+        "height": 610,
+        "width": 700,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2380,
+        140
+      ],
+      "id": "fcada935-7cc4-c335-f451-123a5dcc7d53",
+      "name": "Section: notify and respond"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        300
+      ],
+      "id": "6062afb8-7de2-d6b0-4edd-953c6c68224c",
+      "name": "Lead form webhook",
+      "webhookId": "8a1c2f3e-6d4b-4f0a-9b77-3c5e1d2a7b02"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b3eaa64e-4ba7-0496-6834-cf37f5f5df94",
+              "name": "notify_to_email",
+              "value": "sales@your-company.example",
+              "type": "string"
+            },
+            {
+              "id": "76b04ab1-c75a-e160-fa6b-420520bbf17c",
+              "name": "notify_from_email",
+              "value": "n8n@your-company.example",
+              "type": "string"
+            },
+            {
+              "id": "fe9a4c5f-452f-7d97-2929-62eaf6de8bfc",
+              "name": "hot_score_threshold",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "53c15298-01f3-5375-c7c1-576be861a5ed",
+              "name": "intent_keywords",
+              "value": "pricing,price,quote,demo,trial,buy,purchase,budget,urgent,proposal,contract",
+              "type": "string"
+            },
+            {
+              "id": "cc4890b2-0b93-f5ed-c337-19255f45fb6f",
+              "name": "free_email_domains",
+              "value": "gmail.com,yahoo.com,outlook.com,hotmail.com,icloud.com,proton.me,protonmail.com,aol.com,gmx.com,mail.ru,yandex.ru,qq.com,163.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        300
+      ],
+      "id": "69dbe90c-5b88-30a0-112e-a41fe4e5c944",
+      "name": "Settings"
+    },
+    {
+      "parameters": {
+        "content": "**Change both email addresses** before activating.",
+        "height": 65,
+        "width": 310,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        810,
+        455
+      ],
+      "id": "4a080df6-7c04-3dea-5de8-db5406a05a78",
+      "name": "Warning: edit settings"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean the submission, validate it and score it with transparent rules from the Settings node.\nconst cfg = $('Settings').first().json;\nconst b = $input.first().json.body || {};\nconst clean = (v, n = 300) => String(v ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n);\n// Stop spreadsheet formulas in visitor-controlled text from running in Google Sheets.\nconst safe = (s) => (/^[=+\\-@]/.test(s) ? \"'\" + s : s);\nconst csv = (s) => String(s || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);\n\nconst name = clean(b.name);\nconst email = clean(b.email, 254).toLowerCase();\nconst company = clean(b.company);\nconst phone = clean(b.phone, 40);\nconst message = clean(b.message, 2000);\nconst source = clean(b.source || b.utm_source || 'website', 100);\n\nconst reasons = [];\nif (!name) reasons.push('missing name');\nif (!email) reasons.push('missing email');\nelse if (!/^[A-Za-z0-9][^\\s@]*@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) reasons.push('invalid email format');\nif (clean(b.hp)) reasons.push('honeypot field filled (likely spam)');\n\nconst free = csv(cfg.free_email_domains);\nconst words = csv(cfg.intent_keywords);\nconst domain = email.split('@')[1] || '';\nlet score = 0;\nconst why = [];\nif (domain && !free.includes(domain)) { score += 30; why.push('business email domain +30'); }\nif (company) { score += 15; why.push('company given +15'); }\nif (phone) { score += 10; why.push('phone given +10'); }\nif (message.length >= 50) { score += 15; why.push('message of 50+ characters +15'); }\nconst hit = words.filter((w) => message.toLowerCase().includes(w));\nif (hit.length) { score += 30; why.push(`intent words (${hit.join(', ')}) +30`); }\nconst hot = Number(cfg.hot_score_threshold) || 60;\nconst tier = score >= hot ? 'hot' : score >= 30 ? 'warm' : 'cold';\n\nreturn [{ json: {\n  valid: reasons.length === 0,\n  reasons,\n  received_at: new Date().toISOString(),\n  lead: { email, name: safe(name), company: safe(company), phone: safe(phone), message: safe(message), source: safe(source), score, tier, why },\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ],
+      "id": "3513e88a-a0bc-349f-a1ac-02f7a13a69eb",
+      "name": "Validate, clean and score"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0c580e7d-9bf9-4190-44c9-ebd8a2208c6c",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        300
+      ],
+      "id": "591b7a26-79cd-be20-c240-90999650e53f",
+      "name": "Valid submission?"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.lead.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1620,
+        300
+      ],
+      "id": "2d8f41ae-c8e7-82ba-cb65-ad714d85d225",
+      "name": "Look up lead by email",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare with the sheet: new lead, or a repeat submission from a known email address.\nconst cfg = $('Settings').first().json;\nconst v = $('Validate, clean and score').first().json;\nconst lead = v.lead;\nconst existing = $input.all().map((i) => i.json).find((r) => r.email && String(r.email).toLowerCase() === lead.email);\nconst hot = Number(cfg.hot_score_threshold) || 60;\nconst tierOf = (s) => (s >= hot ? 'hot' : s >= 30 ? 'warm' : 'cold');\nconst now = v.received_at;\n\nlet action, row, upgraded = false;\nif (!existing) {\n  action = 'new';\n  row = { email: lead.email, name: lead.name, company: lead.company, phone: lead.phone, message: lead.message, source: lead.source,\n          score: lead.score, tier: lead.tier, submissions: 1, first_seen: now, last_seen: now };\n} else {\n  action = 'repeat';\n  const prevScore = Number(existing.score) || 0;\n  const score = Math.max(prevScore, lead.score);\n  const tier = tierOf(score);\n  upgraded = existing.tier !== 'hot' && tier === 'hot';\n  row = { email: lead.email, name: lead.name || existing.name, company: lead.company || existing.company,\n          phone: lead.phone || existing.phone, message: lead.message || existing.message, source: existing.source || lead.source,\n          score, tier, submissions: (Number(existing.submissions) || 1) + 1, first_seen: existing.first_seen || now, last_seen: now };\n}\nconst plain = (s) => String(s ?? '').replace(/^'(?=[=+\\-@])/, '');\nconst notify = row.tier === 'hot' && (action === 'new' || upgraded);\nconst summary = [\n  `Name: ${plain(row.name)}`, `Email: ${row.email}`, row.company ? `Company: ${plain(row.company)}` : null, row.phone ? `Phone: ${plain(row.phone)}` : null,\n  `Source: ${plain(row.source)}`, `Score: ${row.score} (${row.tier})`, `Why: ${lead.why.join('; ') || 'no scoring rule matched'}`,\n  `Submissions so far: ${row.submissions}`, '', `Message: ${plain(row.message) || '(none)'}`,\n].filter((x) => x !== null).join('\\n');\nconst subject = (upgraded ? 'Lead is now hot: ' : 'Hot lead: ') + plain(row.name);\nreturn [{ json: { action, upgraded, notify, row, summary, subject } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        300
+      ],
+      "id": "a3ada78e-eb77-54f6-3981-ac42c9537771",
+      "name": "Decide: new lead or repeat"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5689d649-97e2-ad6d-8a96-4d32412ac0a2",
+              "leftValue": "={{ $json.action === 'new' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        300
+      ],
+      "id": "840e0a1c-1c0a-21bf-26a3-2a6b20c44d40",
+      "name": "Is it a new lead?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.row.email }}",
+            "name": "={{ $json.row.name }}",
+            "company": "={{ $json.row.company }}",
+            "phone": "={{ $json.row.phone }}",
+            "message": "={{ $json.row.message }}",
+            "source": "={{ $json.row.source }}",
+            "score": "={{ $json.row.score }}",
+            "tier": "={{ $json.row.tier }}",
+            "submissions": "={{ $json.row.submissions }}",
+            "first_seen": "={{ $json.row.first_seen }}",
+            "last_seen": "={{ $json.row.last_seen }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "submissions",
+              "displayName": "submissions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_seen",
+              "displayName": "first_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_seen",
+              "displayName": "last_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        220
+      ],
+      "id": "3ad8c6be-cf23-6430-7c8a-fb24d9500824",
+      "name": "Add new lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.row.email }}",
+            "name": "={{ $json.row.name }}",
+            "company": "={{ $json.row.company }}",
+            "phone": "={{ $json.row.phone }}",
+            "message": "={{ $json.row.message }}",
+            "source": "={{ $json.row.source }}",
+            "score": "={{ $json.row.score }}",
+            "tier": "={{ $json.row.tier }}",
+            "submissions": "={{ $json.row.submissions }}",
+            "first_seen": "={{ $json.row.first_seen }}",
+            "last_seen": "={{ $json.row.last_seen }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "submissions",
+              "displayName": "submissions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_seen",
+              "displayName": "first_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_seen",
+              "displayName": "last_seen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        400
+      ],
+      "id": "698eaa79-47ae-5915-23ce-05df30690e70",
+      "name": "Update repeat lead",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "15bf1970-5c6e-8349-18df-c4dce17bc01b",
+              "leftValue": "={{ $('Decide: new lead or repeat').first().json.notify }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2500,
+        300
+      ],
+      "id": "3e75d2c1-577f-4654-5c02-0f9cad4441bd",
+      "name": "Notify the owner?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.notify_from_email }}",
+        "toEmail": "={{ $('Settings').first().json.notify_to_email }}",
+        "subject": "={{ $('Decide: new lead or repeat').first().json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $('Decide: new lead or repeat').first().json.summary }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2740,
+        220
+      ],
+      "id": "ae0260e0-a2b9-a108-962c-8f9db273e02d",
+      "name": "Email hot lead alert",
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73d7a016-c1ab-4b8f-b9eb-26bfe81fdb0c",
+              "name": "httpStatus",
+              "value": 200,
+              "type": "number"
+            },
+            {
+              "id": "c7c5e72b-a7fe-48c2-89a5-97699595bb02",
+              "name": "response",
+              "value": "={{ { status: $('Decide: new lead or repeat').first().json.action === 'new' ? 'received' : 'updated', tier: $('Decide: new lead or repeat').first().json.row.tier, score: $('Decide: new lead or repeat').first().json.row.score } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2980,
+        300
+      ],
+      "id": "b52a8099-5720-9f80-3703-2bedfc25d13a",
+      "name": "Response: saved"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.notify_from_email }}",
+        "toEmail": "={{ $('Settings').first().json.notify_to_email }}",
+        "subject": "=Lead NOT saved to the sheet: {{ $('Decide: new lead or repeat').first().json.row.email }}",
+        "emailFormat": "text",
+        "text": "=Saving this lead to Google Sheets failed after 3 tries. Please add it by hand.\n\nSheets error: {{ typeof $json.error === 'string' ? $json.error : ($json.error?.message ?? 'unknown') }}\n\n{{ $('Decide: new lead or repeat').first().json.summary }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2500,
+        560
+      ],
+      "id": "f9fe6cb2-3067-28b7-8cb9-da1e26c49ae7",
+      "name": "Email: lead could not be saved",
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73d7a016-c1ab-4b8f-b9eb-26bfe81fdb0c",
+              "name": "httpStatus",
+              "value": 202,
+              "type": "number"
+            },
+            {
+              "id": "c7c5e72b-a7fe-48c2-89a5-97699595bb02",
+              "name": "response",
+              "value": {
+                "status": "accepted_for_manual_entry"
+              },
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2740,
+        560
+      ],
+      "id": "b3bf6043-8e00-fe66-51b5-8e6a622c9c95",
+      "name": "Response: saved by email"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Needs review",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "received_at": "={{ $json.received_at }}",
+            "reasons": "={{ $json.reasons.join('; ') }}",
+            "name": "={{ $json.lead.name }}",
+            "email": "={{ $json.lead.email }}",
+            "company": "={{ $json.lead.company }}",
+            "message": "={{ $json.lead.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reasons",
+              "displayName": "reasons",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1620,
+        640
+      ],
+      "id": "b2d5ea33-3f70-f3d5-e635-655501fa54f3",
+      "name": "Log to Needs review tab",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "73d7a016-c1ab-4b8f-b9eb-26bfe81fdb0c",
+              "name": "httpStatus",
+              "value": 422,
+              "type": "number"
+            },
+            {
+              "id": "c7c5e72b-a7fe-48c2-89a5-97699595bb02",
+              "name": "response",
+              "value": "={{ { status: 'needs_review', reasons: $('Validate, clean and score').first().json.reasons } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1840,
+        640
+      ],
+      "id": "b6c03774-17d8-408b-5617-f5e0d14fd55d",
+      "name": "Response: needs review"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": "={{ $json.httpStatus }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        3220,
+        300
+      ],
+      "id": "3330814c-a859-b9a8-4a63-6031cb60775c",
+      "name": "Respond to webhook"
+    }
+  ],
+  "connections": {
+    "Lead form webhook": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Validate, clean and score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate, clean and score": {
+      "main": [
+        [
+          {
+            "node": "Valid submission?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid submission?": {
+      "main": [
+        [
+          {
+            "node": "Look up lead by email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log to Needs review tab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up lead by email": {
+      "main": [
+        [
+          {
+            "node": "Decide: new lead or repeat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide: new lead or repeat": {
+      "main": [
+        [
+          {
+            "node": "Is it a new lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a new lead?": {
+      "main": [
+        [
+          {
+            "node": "Add new lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update repeat lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add new lead": {
+      "main": [
+        [
+          {
+            "node": "Notify the owner?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: lead could not be saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update repeat lead": {
+      "main": [
+        [
+          {
+            "node": "Notify the owner?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: lead could not be saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify the owner?": {
+      "main": [
+        [
+          {
+            "node": "Email hot lead alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response: saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email hot lead alert": {
+      "main": [
+        [
+          {
+            "node": "Response: saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email: lead could not be saved": {
+      "main": [
+        [
+          {
+            "node": "Response: saved by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Needs review tab": {
+      "main": [
+        [
+          {
+            "node": "Response: needs review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response: saved": {
+      "main": [
+        [
+          {
+            "node": "Respond to webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response: saved by email": {
+      "main": [
+        [
+          {
+            "node": "Respond to webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response: needs review": {
+      "main": [
+        [
+          {
+            "node": "Respond to webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "testedN8nVersion": "2.49.8",
+    "templateSlug": "lead-intake-scoring"
+  }
+}

@@ -1,0 +1,679 @@
+{
+  "name": "Log Gumroad sales and refunds to Google Sheets with a Telegram alert, signature-checked and duplicate-safe",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow turns Gumroad's Ping into a clean sales ledger and a Telegram alert. It checks Gumroad's HMAC signature, so only genuine pings are accepted. Each ping becomes one row in a Google Sheet keyed by sale ID plus event type. Gumroad delivers at least once and not always in order, so a repeated ping is skipped and a refund that arrives before its sale is still logged. Refunds are stored as negative amounts, so a SUM column shows net revenue. Buyer text is neutralised so spreadsheet formulas cannot run. Each new sale or refund triggers one Telegram message, and a failed sheet write sends a warning with the sale details.\n\n### Setup\n1. In Gumroad, open Settings, Advanced, set the Ping endpoint to this workflow's production webhook URL and switch on ping signing. Copy the signing secret.\n2. Create a Sheet with a tab named Sales and these headers in row 1: ping_key, event, sale_id, sale_time, logged_at, product, buyer_email, country, quantity, gross_usd, gumroad_fee_usd, net_usd, test.\n3. Connect Google Sheets and Telegram credentials, then pick your spreadsheet in both Sheets nodes.\n4. In \"Settings\" paste the signing secret and your Telegram chat ID.\n5. Activate, then use Gumroad's \"Send test ping\".\n\n### Customization\nSet skip_test_pings to true to ignore test pings. Add columns or more alert channels as needed.",
+        "height": 720,
+        "width": 600
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1ea800e7-b393-8d0b-e55d-7304cc0e19f4",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Receive and verify\nChecks Gumroad's signature, then shapes the ping into one sheet row.",
+        "height": 400,
+        "width": 1160,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        620,
+        120
+      ],
+      "id": "c2fa7e49-06da-b7c3-1c91-262dee8961f5",
+      "name": "Section: receive and verify"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Skip duplicate deliveries\nLooks for this sale ID and event in the sheet.",
+        "height": 400,
+        "width": 580,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        120
+      ],
+      "id": "5690e695-129f-1cc7-edcb-e83c1b4bbf1a",
+      "name": "Section: skip duplicates"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Log and alert\nAdds the row and sends one Telegram message.",
+        "height": 400,
+        "width": 600,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        120
+      ],
+      "id": "e6994a3b-2141-06b4-63d2-4525b8cb57ec",
+      "name": "Section: log and alert"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gumroad-ping",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        280
+      ],
+      "id": "18371037-e01e-a54b-3e23-d2e6fd0ad0e1",
+      "name": "Gumroad Ping",
+      "webhookId": "6f0f5a4c-5f0c-4d6b-9f55-2d0b7d4b9a01"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce917f13-a596-815f-91b7-14cad0f35ea1",
+              "name": "gumroad_signing_secret",
+              "value": "PASTE_YOUR_GUMROAD_SIGNING_SECRET",
+              "type": "string"
+            },
+            {
+              "id": "1b5940b8-b486-6029-cd78-a53d13357efe",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "efb104b4-85c6-cb05-9229-acb21f983d39",
+              "name": "require_signature",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "9c2d3654-7718-5c1e-ba0b-0dbf5b24376f",
+              "name": "skip_test_pings",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "a038a9f7-2552-3894-9e05-751386e20d35",
+              "name": "max_ping_age_seconds",
+              "value": 300,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        900,
+        280
+      ],
+      "id": "d956db54-d432-34ce-3153-e13a6114350f",
+      "name": "Settings"
+    },
+    {
+      "parameters": {
+        "content": "**Paste your signing secret** and chat ID here before activating.",
+        "height": 65,
+        "width": 310,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        810,
+        430
+      ],
+      "id": "b9b43c24-6ab3-eaaa-cd3c-49fe621f78fb",
+      "name": "Warning: edit settings"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect what is needed to check Gumroad's signature: the timestamp, the signature and the RAW request body.\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst sigHeader = String(headers['x-gumroad-signature'] || '');\nconst m = /t=(\\d+)\\s*,\\s*v1=([0-9a-fA-F]+)/.exec(sigHeader);\nlet raw = '';\ntry {\n  raw = Buffer.from(await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8');\n} catch (e) {\n  raw = '';\n}\nconst secret = String(item.json.gumroad_signing_secret || '');\nreturn [{ json: {\n  params: item.json.body || {},\n  hasSignature: !!m,\n  timestamp: m ? m[1] : '',\n  receivedSignature: m ? m[2].toLowerCase() : '',\n  signedPayload: m ? `${m[1]}.${raw}` : raw,\n  hmacSecret: secret || 'no-secret-configured',\n  secretConfigured: secret !== '' && !secret.toUpperCase().startsWith('PASTE'),\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        280
+      ],
+      "id": "b34f7ffc-7823-d017-5d46-fed46a1bd0fc",
+      "name": "Prepare signed payload"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.signedPayload }}",
+        "dataPropertyName": "expectedSignature",
+        "secret": "={{ $json.hmacSecret }}",
+        "encoding": "hex"
+      },
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        280
+      ],
+      "id": "c29aeb4f-9e57-0467-81ac-6f1250e5313d",
+      "name": "Compute expected signature"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1) check the signature  2) turn the ping into one clean sheet row + an alert text.\nconst cfg = $('Settings').first().json;\nconst p = $input.first().json;\nconst reject = (reason) => [{ json: { accepted: false, reason } }];\n\n// --- signature ---\nconst requireSig = !(cfg.require_signature === false || cfg.require_signature === 'false');\nconst maxAge = Number(cfg.max_ping_age_seconds) || 300;\nconst same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };\nlet signature = 'not checked';\nif (p.hasSignature && p.secretConfigured) {\n  if (!same(p.receivedSignature, String(p.expectedSignature || ''))) signature = 'invalid';\n  else if (Math.abs(Date.now() / 1000 - Number(p.timestamp)) > maxAge) signature = 'stale';\n  else signature = 'valid';\n}\nif (requireSig && signature !== 'valid') {\n  return reject(`signature ${signature === 'not checked' ? 'missing or no signing secret set' : signature}`);\n}\n\n// --- shape the event ---\nconst b = p.params || {};\nconst saleId = String(b.sale_id || '').trim();\nif (!saleId) return reject('payload has no sale_id');\nconst resource = String(b.resource_name || (String(b.refunded) === 'true' ? 'refund' : 'sale')).toLowerCase();\nif (resource !== 'sale' && resource !== 'refund') return reject(`resource_name \"${resource}\" is not logged by this template`);\nconst isTest = String(b.test) === 'true';\nconst skipTests = cfg.skip_test_pings === true || cfg.skip_test_pings === 'true';\nif (isTest && skipTests) return reject('test ping skipped (skip_test_pings is on)');\nconst cents = parseInt(b.price, 10);\nif (!Number.isFinite(cents)) return reject('price is missing or not a number');\nconst feeRaw = parseInt(b.gumroad_fee, 10);\nconst sign = resource === 'refund' ? -1 : 1;\n// Stop spreadsheet formulas in buyer-controlled text from being executed by Google Sheets.\nconst safe = (v) => { const s = String(v ?? '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 300); return /^[=+\\-@]/.test(s) ? \"'\" + s : s; };\nconst usd = (c) => Math.round(c) / 100;\nconst row = {\n  ping_key: `${saleId}:${resource}`,\n  event: resource,\n  sale_id: saleId,\n  sale_time: String(b.sale_timestamp || ''),\n  logged_at: new Date().toISOString(),\n  product: safe(b.product_name),\n  buyer_email: safe(b.email),\n  country: safe(b.ip_country),\n  quantity: parseInt(b.quantity, 10) || 1,\n  gross_usd: sign * usd(cents),\n  gumroad_fee_usd: resource === 'sale' && Number.isFinite(feeRaw) ? usd(feeRaw) : '',\n  net_usd: resource === 'sale' ? (Number.isFinite(feeRaw) ? usd(cents - feeRaw) : '') : -usd(cents),\n  test: isTest ? 'yes' : 'no',\n};\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst mask = (e) => String(e).replace(/^(.{1,2}).*(@.*)$/, '$1***$2');\nconst money = (n) => (n < 0 ? '-' : '') + '$' + Math.abs(n).toFixed(2);\nconst alert = [\n  `${isTest ? '🧪 TEST ping: ' : ''}${resource === 'sale' ? '💰 <b>New Gumroad sale</b>' : '↩️ <b>Gumroad refund</b>'}`,\n  `Product: ${esc(row.product)}`,\n  `Amount: ${money(row.gross_usd)}` + (resource === 'sale' && row.net_usd !== '' ? ` (net after Gumroad fee: ${money(row.net_usd)})` : ''),\n  row.quantity > 1 ? `Quantity: ${row.quantity}` : null,\n  row.country ? `Country: ${esc(row.country)}` : null,\n  row.buyer_email ? `Buyer: ${esc(mask(row.buyer_email))}` : null,\n  `Sale ID: ${esc(saleId)}`,\n].filter(Boolean).join('\\n');\nreturn [{ json: { accepted: true, signature, row, alert_text: alert } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        280
+      ],
+      "id": "19a68db8-a01e-14d7-a7ac-6655affb3ff5",
+      "name": "Check signature and shape the event"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4a06849d-6a94-05c6-ad3a-bbdf6db32b2f",
+              "leftValue": "={{ $json.accepted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        280
+      ],
+      "id": "186a0983-40a2-5220-b8db-eee84c77e1c3",
+      "name": "Ping accepted?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        410
+      ],
+      "id": "3f2d5f8c-013d-fb06-9c5f-93fac16183ab",
+      "name": "Ignore rejected ping"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sales",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ping_key",
+              "lookupValue": "={{ $json.row.ping_key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1960,
+        280
+      ],
+      "id": "e8e132ad-2522-a46d-ac11-1437f806a042",
+      "name": "Look up this ping in the sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc0b9c5c-5bf3-f62b-c692-4af1edcefff6",
+              "leftValue": "={{ $json.ping_key ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        280
+      ],
+      "id": "3b53fd71-0d36-7b55-9aa9-cc90b24dd660",
+      "name": "Already logged?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        410
+      ],
+      "id": "cefc2103-0478-2e73-7603-1020105e920b",
+      "name": "Skip duplicate delivery"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sales",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ping_key": "={{ $('Check signature and shape the event').first().json.row.ping_key }}",
+            "event": "={{ $('Check signature and shape the event').first().json.row.event }}",
+            "sale_id": "={{ $('Check signature and shape the event').first().json.row.sale_id }}",
+            "sale_time": "={{ $('Check signature and shape the event').first().json.row.sale_time }}",
+            "logged_at": "={{ $('Check signature and shape the event').first().json.row.logged_at }}",
+            "product": "={{ $('Check signature and shape the event').first().json.row.product }}",
+            "buyer_email": "={{ $('Check signature and shape the event').first().json.row.buyer_email }}",
+            "country": "={{ $('Check signature and shape the event').first().json.row.country }}",
+            "quantity": "={{ $('Check signature and shape the event').first().json.row.quantity }}",
+            "gross_usd": "={{ $('Check signature and shape the event').first().json.row.gross_usd }}",
+            "gumroad_fee_usd": "={{ $('Check signature and shape the event').first().json.row.gumroad_fee_usd }}",
+            "net_usd": "={{ $('Check signature and shape the event').first().json.row.net_usd }}",
+            "test": "={{ $('Check signature and shape the event').first().json.row.test }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ping_key",
+              "displayName": "ping_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sale_id",
+              "displayName": "sale_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sale_time",
+              "displayName": "sale_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_email",
+              "displayName": "buyer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gross_usd",
+              "displayName": "gross_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gumroad_fee_usd",
+              "displayName": "gumroad_fee_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "net_usd",
+              "displayName": "net_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "test",
+              "displayName": "test",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2520,
+        250
+      ],
+      "id": "21df1490-f595-1fbf-30fe-7ed37947ef1a",
+      "name": "Append row to Sales sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.telegram_chat_id }}",
+        "text": "={{ $('Check signature and shape the event').first().json.alert_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2780,
+        250
+      ],
+      "id": "bce34ce4-a9a3-cdca-1ebb-c34da6991241",
+      "name": "Send Telegram alert",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.telegram_chat_id }}",
+        "text": "=⚠️ <b>Gumroad ping NOT logged to the sheet.</b> Add it by hand:\n\n{{ $('Check signature and shape the event').first().json.alert_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2780,
+        420
+      ],
+      "id": "9de977cb-3f12-fa7a-65db-472fb61972cc",
+      "name": "Warn: sale not logged",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gumroad Ping": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Prepare signed payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare signed payload": {
+      "main": [
+        [
+          {
+            "node": "Compute expected signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute expected signature": {
+      "main": [
+        [
+          {
+            "node": "Check signature and shape the event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature and shape the event": {
+      "main": [
+        [
+          {
+            "node": "Ping accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ping accepted?": {
+      "main": [
+        [
+          {
+            "node": "Look up this ping in the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignore rejected ping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up this ping in the sheet": {
+      "main": [
+        [
+          {
+            "node": "Already logged?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already logged?": {
+      "main": [
+        [
+          {
+            "node": "Skip duplicate delivery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row to Sales sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row to Sales sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn: sale not logged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "testedN8nVersion": "2.49.8",
+    "templateSlug": "gumroad-sales-ledger"
+  }
+}
