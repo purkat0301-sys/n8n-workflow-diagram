@@ -40,7 +40,19 @@ def _heading(text: str) -> str:
     return "note"
 
 
-def render(graph: Graph, show_notes: bool = False, title: str | None = None) -> str:
+def display_size(width: int, height: int, scale: float = 1.0, max_width: int | None = None) -> tuple[int, int]:
+    """Size the SVG is shown at. The drawing (viewBox) is unchanged, so it stays sharp at any size."""
+    if scale <= 0:
+        raise ValueError("scale must be greater than 0")
+    if max_width is not None and max_width <= 0:
+        raise ValueError("max width must be greater than 0")
+    if max_width and width * scale > max_width:
+        scale = max_width / width
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
+def render(graph: Graph, show_notes: bool = False, title: str | None = None,
+           scale: float = 1.0, max_width: int | None = None) -> str:
     nodes = graph.nodes
     min_x = min([n.x for n in nodes] + ([m.x for m in graph.notes] if show_notes else []))
     min_y = min([n.y for n in nodes] + ([m.y for m in graph.notes] if show_notes else []))
@@ -53,8 +65,9 @@ def render(graph: Graph, show_notes: bool = False, title: str | None = None) -> 
             max_y = max(max_y, TOP + m.y - min_y + m.h)
     width, height = int(max_x + MARGIN + 50), int(max_y + MARGIN + 18)
     heading = title if title is not None else graph.name
+    shown_w, shown_h = display_size(width, height, scale, max_width)
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{shown_w}" height="{shown_h}" viewBox="0 0 {width} {height}" '
         f'role="img" aria-label={quoteattr("n8n workflow: " + graph.name)}>',
         "<defs>"
         '<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
