@@ -96,6 +96,17 @@ n8n-workflow-diagram workflow.json -o docs/diagram.svg --check   # exit 1 if mis
 
 This repo's own CI does exactly that for its examples, and also parses every generated Mermaid file with the real Mermaid parser.
 
+**pre-commit hook.** Add to `.pre-commit-config.yaml`; each committed workflow JSON gets an SVG next to it (`flow.json` -> `flow.svg`), other JSON files are skipped, and the commit stops once so you can `git add` a new or changed diagram:
+
+```yaml
+- repo: https://github.com/purkat0301-sys/n8n-workflow-diagram
+  rev: <commit SHA>   # no release tags yet
+  hooks:
+    - id: n8n-workflow-diagram        # or n8n-workflow-diagram-check to only verify
+```
+
+**GitHub Actions.** Copy [examples/github-actions/n8n-diagrams.yml](examples/github-actions/n8n-diagrams.yml): on each pull request it fails if a diagram is missing or out of date and lists which ones.
+
 ## Options
 
 | Option | Meaning |
@@ -105,6 +116,10 @@ This repo's own CI does exactly that for its examples, and also parses every gen
 | `--notes` | Draw sticky notes as yellow boxes with their heading (SVG) |
 | `--direction LR\|TD` | Mermaid direction |
 | `--check` | Write nothing; exit 1 if the output file is missing or differs |
+| `--beside` | Write each diagram next to its workflow (`flow.json` -> `flow.svg`), also for a single input |
+| `--skip-invalid` | Skip JSON files that are not n8n workflows instead of failing |
+| `--exit-code` | Exit 1 if any diagram was created or changed (used by the pre-commit hook) |
+| `--scale 0.5`, `--max-width 1600` | SVG display size for very wide workflows; the drawing itself is unchanged and stays sharp |
 
 Accepted input: a single workflow export, or a JSON list of workflows (n8n's multi-workflow export). Missing positions fall back to an automatic left-to-right layout; connections to missing nodes become warnings.
 

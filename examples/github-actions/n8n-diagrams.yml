@@ -1,0 +1,26 @@
+# Copy to .github/workflows/n8n-diagrams.yml in your repository.
+# On every pull request it redraws the SVG next to each workflow JSON under workflows/
+# and fails if a committed diagram is missing or out of date, listing the files to update.
+name: n8n diagrams
+
+on:
+  pull_request:
+    paths: ["workflows/**.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  diagrams:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Pin to a commit SHA of n8n-workflow-diagram you have reviewed.
+      - run: python -m pip install git+https://github.com/purkat0301-sys/n8n-workflow-diagram@main
+      - name: diagrams match the workflows
+        run: |
+          find workflows -name '*.json' -print0 | xargs -0 --no-run-if-empty \
+            n8n-workflow-diagram --beside --skip-invalid --check --max-width 1600

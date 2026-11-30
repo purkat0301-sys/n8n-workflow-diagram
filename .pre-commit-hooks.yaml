@@ -1,0 +1,14 @@
+- id: n8n-workflow-diagram
+  name: n8n workflow diagrams (SVG)
+  description: Draw each committed n8n workflow JSON as an SVG next to it; fails when a diagram was created or changed so you can add it.
+  entry: n8n-workflow-diagram --beside --skip-invalid --exit-code
+  language: python
+  files: \.json$
+  types: [json]
+- id: n8n-workflow-diagram-check
+  name: n8n workflow diagrams are up to date
+  description: Fails if the SVG next to a workflow JSON is missing or out of date; writes nothing.
+  entry: n8n-workflow-diagram --beside --skip-invalid --check
+  language: python
+  files: \.json$
+  types: [json]

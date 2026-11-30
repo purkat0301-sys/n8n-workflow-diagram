@@ -26,6 +26,26 @@ jobs:
           for f in examples/*.json; do n8n-workflow-diagram "$f" -o "docs/$(basename "$f" .json).svg" --check; done
           n8n-workflow-diagram tests/fixtures/kitchen-sink.json -o docs/kitchen-sink.svg --notes --check
 
+  pre-commit-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pre-commit==4.7.0
+      - name: the hooks in .pre-commit-hooks.yaml run in a fresh repository
+        run: |
+          repo="$PWD"
+          mkdir /tmp/hook-test && cd /tmp/hook-test && git init -q
+          cp "$repo/tests/fixtures/kitchen-sink.json" flow.json
+          echo '{"name": "not-a-workflow"}' > package.json
+          git add .
+          if pre-commit try-repo "$repo" n8n-workflow-diagram --all-files; then echo "expected the first run to fail (diagram created)"; exit 1; fi
+          test -f flow.svg && test ! -f package.svg
+          pre-commit try-repo "$repo" n8n-workflow-diagram --all-files
+          pre-commit try-repo "$repo" n8n-workflow-diagram-check --all-files
+
   mermaid:
     runs-on: ubuntu-latest
     steps:

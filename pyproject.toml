@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "n8n-workflow-diagram"
-version = "0.1.0"
+version = "0.2.0"
 description = "Draw n8n workflow.json files as SVG or Mermaid diagrams for READMEs and pull requests. No dependencies, no parameters or credentials in the output."
 readme = "README.md"
 license = { file = "LICENSE" }
